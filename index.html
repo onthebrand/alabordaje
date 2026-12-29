@@ -125,6 +125,13 @@ footer{padding-block:36px 100px;background:var(--deep);color:var(--soft);font-si
 @media(max-width:720px){.sticky{display:block}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<!-- Meta Pixel: solo visita de página e avance del formulario; no manda datos del formulario -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('set','autoConfig',false,'1475765551336209');
+fbq('init','1475765551336209');
+fbq('track','PageView');
+</script>
 </head>
 <body>
 <header><img src="img/logo_neg.png" alt="Fundación Mujeres del Mar Chile"><a class="btn y" href="#inscripcion">Inscribirme</a></header>
@@ -352,7 +359,7 @@ footer{padding-block:36px 100px;background:var(--deep);color:var(--soft);font-si
     next.disabled=true;next.textContent='Enviando…';
     var fin=function(comp){
       var d={token:TOKEN,web:val('web'),nombre:val('nombre'),edad:val('edad'),correo:val('correo'),fono:val('fono'),ciudad:val('ciudad'),enteraste:val('enteraste'),fecha:val('fecha'),flex:val('flex'),acomp:val('acomp'),conquien:val('conquien'),exp:val('exp'),motiva:vals('motiva'),llevarte:val('llevarte'),saber:val('saber'),pagador:val('pagador'),fpago:val('fpago'),tipopago:val('tipopago'),otras:val('otras'),politica:val('politica'),conocias:val('conocias'),ident:val('ident'),vinc:vals('vinc'),info:val('info'),riesgos:val('riesgos'),seguridad:val('seguridad'),imagen:val('imagen'),cond:val('cond'),mas:val('mas'),comprobante:comp};
-      fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){gracias()}else{fallo()}}).catch(fallo)};
+      fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){gracias();try{if(window.fbq)fbq('track','CompleteRegistration',{content_name:'Al Abordaje, Muchachas'})}catch(e){}}else{fallo()}}).catch(fallo)};
     var fallo=function(){next.disabled=false;next.textContent='Enviar inscripción';var e=document.getElementById('sendErr');e.hidden=false};
     var fi2=document.getElementById('comp');
     if(fi2.files.length){var f0=fi2.files[0];if(f0.size>10*1024*1024){next.disabled=false;next.textContent='Enviar inscripción';alert_('El archivo pesa más de 10 MB.');return}
@@ -361,7 +368,7 @@ footer{padding-block:36px 100px;background:var(--deep);color:var(--soft);font-si
   function alert_(m){var e=document.getElementById('sendErr');e.textContent=m;e.hidden=false}
   next.addEventListener('click',function(){
     if(!valid())return;
-    if(cur<N-1){set(cur+1);document.getElementById('inscripcion').scrollIntoView({behavior:'smooth',block:'start'})}
+    if(cur<N-1){if(cur===0&&!window._mdmLead){window._mdmLead=1;try{if(window.fbq)fbq('track','Lead',{content_name:'Al Abordaje, Muchachas'})}catch(e){}}set(cur+1);document.getElementById('inscripcion').scrollIntoView({behavior:'smooth',block:'start'})}
     else{enviar()}
   });
   back.addEventListener('click',function(){if(cur>0)set(cur-1)});

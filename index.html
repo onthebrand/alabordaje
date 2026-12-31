@@ -376,6 +376,23 @@ fbq('track','PageView');
   [].forEach.call(document.querySelectorAll('input[name=tipopago]'),function(r){r.addEventListener('change',function(){document.getElementById('otrasPag').hidden=this.value!=='Conjunto'})});
   var fi=document.getElementById('comp');fi.addEventListener('change',function(){document.getElementById('fileTxt').textContent=fi.files.length?fi.files[0].name:'Tocar para subir una foto o un PDF'});
   set(0);
+  // Enlace personal del correo de bienvenida (?reserva=código), solo para inscritas que ya tienen cupo: deja puesto su turno y el comprobante opcional.
+  // Aquí van huellas de los códigos, no los códigos. Sin un código válido el formulario queda igual: sábado cerrado y comprobante obligatorio.
+  var RESERVAS={"28f0e258c0494404db5afcf2a80e8a096b58c2b9c9df7c41e4dde4bf886c105b":"D-AM","42d394ba1d68c41b77bb7171aad93eb918020df4d45974a15089065636e7bb16":"S-PM","4e696d62facb34f9dd708bf586aca1c6522a48f7c10572466a4385b7c5edfd6e":"S-PM","4f12b225e52ec217c3f21033d9e60030c0fea98f8dc8a58519e6401aae3713c6":"S-AM","55055405492fdd17a3a60a778df9f3880e4675fd8b3b23362855b145d6e62a01":"S-AM","5d3fc1239b0966fb638ef9e5f123db6196470eab8279fc9f006fe1af40b13c15":"S-AM","925c788b980984499359d510d901b9e0bb46337ee64e4523903db34f5cfac6ed":"D-AM"};
+  var TURNOS={'S-AM':['Sábado 2 de enero, turno AM','Turno AM · 10:00 a 14:00 h'],'S-PM':['Sábado 2 de enero, turno PM','Turno PM · 14:30 a 18:30 h'],'D-AM':['Domingo 3 de enero, turno AM','Turno AM · 10:00 a 14:00 h']};
+  var cod=(/[?&]reserva=([a-z0-9]{12})(?:&|$)/.exec(location.search)||[])[1];
+  if(cod&&window.crypto&&crypto.subtle){crypto.subtle.digest('SHA-256',new TextEncoder().encode(cod)).then(function(b){
+    var t=TURNOS[RESERVAS[[].map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')]];if(!t)return;
+    [].forEach.call(document.querySelectorAll('input[name=fecha]'),function(e){
+      var o=e.closest('.opt');
+      if(e.value===t[0]){e.disabled=false;e.checked=true;o.style.opacity='';o.style.cursor='';o.querySelector('small').textContent=t[1]}
+      else{e.disabled=true;e.checked=false;o.style.display='none'}
+    });
+    fi.removeAttribute('data-req');
+    var caja=fi.closest('.f'),ast=caja.querySelector('.req');if(ast)ast.textContent='(opcional)';
+    var av=document.createElement('span');av.className='sm';av.textContent='Si ya pagaste, puedes enviar el formulario sin adjuntar el comprobante.';
+    caja.insertBefore(av,document.getElementById('fileLab'));
+  })}
   // la barra fija de inscripción se oculta mientras se ve el formulario
   var st=document.querySelector('.sticky'),band=document.getElementById('inscripcion');
   if(st&&band&&'IntersectionObserver' in window){new IntersectionObserver(function(en){st.style.visibility=en[0].isIntersecting?'hidden':'visible'},{threshold:0.05}).observe(band)}
